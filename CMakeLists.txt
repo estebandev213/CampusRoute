@@ -8,12 +8,13 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets)
 qt_standard_project_setup()
 
-# Contract-only target until the team adds the implementations.
-add_library(campusroute_core INTERFACE)
-target_include_directories(campusroute_core INTERFACE
+add_library(campusroute_core STATIC
+    src/core/Graph.cpp
+)
+target_include_directories(campusroute_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
-target_compile_features(campusroute_core INTERFACE cxx_std_17)
+target_compile_features(campusroute_core PUBLIC cxx_std_17)
 
 qt_add_executable(CampusRoute
     src/main.cpp
@@ -27,3 +28,12 @@ set_target_properties(CampusRoute PROPERTIES
     WIN32_EXECUTABLE ON
     MACOSX_BUNDLE ON
 )
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(campusroute_graph_tests
+        tests/graph_tests.cpp
+    )
+    target_link_libraries(campusroute_graph_tests PRIVATE campusroute_core)
+    add_test(NAME campusroute_graph_tests COMMAND campusroute_graph_tests)
+endif()

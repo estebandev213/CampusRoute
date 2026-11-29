@@ -1,0 +1,124 @@
+#include "core/Graph.h"
+
+#include <algorithm>
+#include <stdexcept>
+#include <utility>
+
+namespace campusroute {
+namespace {
+
+using NeighborList = std::vector<Edge>;
+
+NeighborList::iterator findNeighbor(NeighborList& neighbors, VertexId to)
+{
+    return std::lower_bound(
+        neighbors.begin(), neighbors.end(), to,
+        [](const Edge& edge, VertexId vertex) { return edge.to < vertex; });
+}
+
+NeighborList::const_iterator findNeighbor(const NeighborList& neighbors, VertexId to)
+{
+    return std::lower_bound(
+        neighbors.begin(), neighbors.end(), to,
+        [](const Edge& edge, VertexId vertex) { return edge.to < vertex; });
+}
+
+} // namespace
+
+Graph::Graph(std::vector<std::string> names)
+    : names_(std::move(names)),
+      adjacency_(names_.size())
+{
+}
+
+void Graph::addUndirectedEdge(VertexId from, VertexId to, int weight)
+{
+    if (!contains(from) || !contains(to)) {
+        throw std::out_of_range("vertex ID is outside the graph");
+    }
+    if (from == to) {
+        throw std::invalid_argument("self-loops are not allowed");
+    }
+    if (weight < 0) {
+        throw std::invalid_argument("edge weight cannot be negative");
+    }
+
+    auto& fromNeighbors = adjacency_[static_cast<std::size_t>(from)];
+    auto& toNeighbors = adjacency_[static_cast<std::size_t>(to)];
+
+    if (findNeighbor(fromNeighbors, to) != fromNeighbors.end()
+        || findNeighbor(toNeighbors, from) != toNeighbors.end()) {
+        throw std::invalid_argument("duplicate edges are not allowed");
+    }
+
+    // Reserve both sides before inserting so allocation failure cannot leave
+    // the undirected edge present in only one adjacency list.
+    fromNeighbors.reserve(fromNeighbors.size() + 1);
+    toNeighbors.reserve(toNeighbors.size() + 1);
+
+    const auto fromPosition = findNeighbor(fromNeighbors, to);
+    const auto toPosition = findNeighbor(toNeighbors, from);
+    fromNeighbors.insert(fromPosition, Edge{to, weight});
+    toNeighbors.insert(toPosition, Edge{from, weight});
+}
+
+std::size_t Graph::size() const noexcept
+{
+    return names_.size();
+}
+
+bool Graph::contains(VertexId vertex) const noexcept
+{
+    return vertex >= 0 && static_cast<std::size_t>(vertex) < names_.size();
+}
+
+const std::string& Graph::name(VertexId vertex) const
+{
+    if (!contains(vertex)) {
+        throw std::out_of_range("vertex ID is outside the graph");
+    }
+    return names_[static_cast<std::size_t>(vertex)];
+}
+
+const std::vector<Edge>& Graph::neighbors(VertexId vertex) const
+{
+    if (!contains(vertex)) {
+        throw std::out_of_range("vertex ID is outside the graph");
+    }
+    return adjacency_[static_cast<std::size_t>(vertex)];
+}
+
+Graph makeCampusGraph()
+{
+    Graph graph({
+        "Entrada principal",
+        "Pabellón A",
+        "Patio central",
+        "Pabellón B",
+        "Biblioteca",
+        "Cafetería",
+        "Laboratorios",
+        "Auditorio",
+        "Cancha deportiva",
+        "Estacionamiento",
+        "Administración",
+        "Almacén aislado",
+    });
+
+    graph.addUndirectedEdge(0, 1, 150);
+    graph.addUndirectedEdge(0, 2, 50);
+    graph.addUndirectedEdge(1, 4, 150);
+    graph.addUndirectedEdge(2, 3, 50);
+    graph.addUndirectedEdge(2, 6, 70);
+    graph.addUndirectedEdge(3, 4, 50);
+    graph.addUndirectedEdge(4, 5, 80);
+    graph.addUndirectedEdge(5, 9, 90);
+    graph.addUndirectedEdge(6, 7, 60);
+    graph.addUndirectedEdge(7, 8, 80);
+    graph.addUndirectedEdge(8, 9, 100);
+    graph.addUndirectedEdge(9, 10, 60);
+
+    return graph;
+}
+
+} // namespace campusroute

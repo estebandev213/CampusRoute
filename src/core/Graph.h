@@ -13,7 +13,7 @@ struct Edge {
     int weight; // meters, nonnegative
 };
 
-// Interface only. Graph.cpp will be implemented by the graph module.
+// Undirected weighted graph; neighbors are returned in ascending ID order.
 class Graph {
 public:
     explicit Graph(std::vector<std::string> names);
