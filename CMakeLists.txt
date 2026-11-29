@@ -10,8 +10,6 @@ qt_standard_project_setup()
 
 add_library(campusroute_core STATIC
     src/core/Graph.cpp
-    src/algorithms/BFS.cpp
-    src/algorithms/DFS.cpp
 )
 target_include_directories(campusroute_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src
@@ -38,10 +36,4 @@ if(BUILD_TESTING)
     )
     target_link_libraries(campusroute_graph_tests PRIVATE campusroute_core)
     add_test(NAME campusroute_graph_tests COMMAND campusroute_graph_tests)
-
-    add_executable(campusroute_traversal_tests
-        tests/traversal_tests.cpp
-    )
-    target_link_libraries(campusroute_traversal_tests PRIVATE campusroute_core)
-    add_test(NAME campusroute_traversal_tests COMMAND campusroute_traversal_tests)
 endif()

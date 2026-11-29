@@ -11,7 +11,7 @@ Proyecto académico de Análisis y Diseño de Algoritmos. CampusRoute propone vi
 - [x] Estructura del repositorio y configuración inicial de CMake.
 - [x] Contratos comunes para el grafo y los resultados de búsqueda.
 - [x] Ventana inicial de Qt Widgets (compilación pendiente de verificar).
-- [ ] Modelo del campus de 12 vértices y 12 aristas.
+- [x] Modelo del campus de 12 vértices y 12 aristas.
 - [ ] Dijkstra con Min-Heap (prioridad de la Actividad 10).
 - [ ] BFS y DFS.
 - [ ] Visualización del grafo, recorridos y rutas.
