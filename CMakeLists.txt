@@ -29,3 +29,18 @@ set_target_properties(CampusRoute PROPERTIES
     WIN32_EXECUTABLE ON
     MACOSX_BUNDLE ON
 )
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(campusroute_graph_tests
+        tests/graph_tests.cpp
+    )
+    target_link_libraries(campusroute_graph_tests PRIVATE campusroute_core)
+    add_test(NAME campusroute_graph_tests COMMAND campusroute_graph_tests)
+
+    add_executable(campusroute_traversal_tests
+        tests/traversal_tests.cpp
+    )
+    target_link_libraries(campusroute_traversal_tests PRIVATE campusroute_core)
+    add_test(NAME campusroute_traversal_tests COMMAND campusroute_traversal_tests)
+endif()
