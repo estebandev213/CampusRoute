@@ -4,7 +4,13 @@
 
 Los identificadores internos de los vértices van de 0 a 11 (A = 0, B = 1, …, L = 11). Los nombres se consultan mediante Graph::name. El grafo es no dirigido, simple y ponderado. Cada arista debe aparecer en ambas listas de adyacencia. No se admiten pesos negativos, identificadores inválidos, lazos ni aristas duplicadas. Las listas de vecinos se mantienen en orden ascendente por ID.
 
-Graph::contains permite validar los identificadores. Las operaciones del grafo que reciben datos inválidos deben rechazarlos explícitamente. El módulo Graph implementará Graph.cpp y makeCampusGraph a partir de campus.md.
+Graph::contains permite validar los identificadores. Las operaciones del grafo que reciben datos inválidos deben rechazarlos explícitamente. El módulo Graph implementa Graph.cpp y makeCampusGraph a partir de docs/campus.md.
+
+### Implementación del modelo
+
+Graph guarda los nombres de los lugares por ID y una lista de adyacencia por vértice. Al insertar una arista, busca la posición de cada vecino por ID e inserta la conexión en ambas listas, conservando el orden ascendente sin volver a ordenar la lista completa después de cada inserción. La inserción reserva espacio en las dos listas antes de modificarlas para evitar dejar una conexión a medias si falla una reserva.
+
+Los IDs fuera de rango producen std::out_of_range. Los lazos, pesos negativos y conexiones duplicadas producen std::invalid_argument. makeCampusGraph carga los nombres y las distancias de campus.md; el vértice L se mantiene aislado.
 
 ## Algoritmos
 
@@ -31,4 +37,4 @@ Si el destino no es alcanzable, la interfaz mostrará la ausencia de ruta y no p
 
 ## Integración
 
-No incluir dependencias Qt en core ni algorithms. Cuando los archivos .cpp estén listos, convertir campusroute_core en una biblioteca compilada y agregar sus fuentes en CMake. Las pruebas utilizarán el mismo motor que la interfaz, sin duplicar algoritmos.
+No incluir dependencias Qt en core ni algorithms. La biblioteca campusroute_core compila src/core/Graph.cpp; las futuras implementaciones de algorithms se incorporarán conforme estén listas. Las pruebas utilizan el mismo motor que la interfaz, sin duplicar algoritmos.
