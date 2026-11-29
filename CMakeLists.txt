@@ -11,11 +11,12 @@ qt_standard_project_setup()
 add_library(campusroute_core STATIC
     src/core/Graph.cpp
     src/algorithms/BFS.cpp
+    src/algorithms/DFS.cpp
 )
-target_include_directories(campusroute_core INTERFACE
+target_include_directories(campusroute_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
-target_compile_features(campusroute_core INTERFACE cxx_std_17)
+target_compile_features(campusroute_core PUBLIC cxx_std_17)
 
 qt_add_executable(CampusRoute
     src/main.cpp
