@@ -20,10 +20,6 @@ inline void validateEndpoints(const Graph& graph, VertexId origin, VertexId dest
     }
 }
 
-// Rebuilds origin -> destination from the predecessor tree and fills the
-// route fields of `result`. `parentWeight[v]` is the weight of the edge
-// (predecessor[v], v). Leaves the result unreachable if destination was never
-// discovered.
 inline void buildRoute(const std::vector<VertexId>& predecessor,
                        const std::vector<int>& parentWeight,
                        const std::vector<bool>& discovered,
@@ -52,7 +48,6 @@ inline void buildRoute(const std::vector<VertexId>& predecessor,
     result.connections = static_cast<int>(result.path.size()) - 1;
 }
 
-// Measures only the algorithm body (no validation, rendering or I/O).
 class Stopwatch {
 public:
     Stopwatch() : start_(std::chrono::steady_clock::now()) {}
@@ -65,4 +60,4 @@ private:
     std::chrono::steady_clock::time_point start_;
 };
 
-} // namespace campusroute::detail
+}

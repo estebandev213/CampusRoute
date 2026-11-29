@@ -8,8 +8,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets)
 qt_standard_project_setup()
 
-# Contract-only target until the team adds the implementations.
-add_library(campusroute_core INTERFACE)
+add_library(campusroute_core STATIC
+    src/core/Graph.cpp
+    src/algorithms/BFS.cpp
+)
 target_include_directories(campusroute_core INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
