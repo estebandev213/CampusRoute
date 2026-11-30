@@ -16,11 +16,12 @@ NeighborList::iterator findNeighbor(NeighborList& neighbors, VertexId to)
         [](const Edge& edge, VertexId vertex) { return edge.to < vertex; });
 }
 
-NeighborList::const_iterator findNeighbor(const NeighborList& neighbors, VertexId to)
+bool hasNeighbor(const NeighborList& neighbors, VertexId to)
 {
-    return std::lower_bound(
-        neighbors.begin(), neighbors.end(), to,
+    const auto position = std::lower_bound(
+        neighbors.cbegin(), neighbors.cend(), to,
         [](const Edge& edge, VertexId vertex) { return edge.to < vertex; });
+    return position != neighbors.cend() && position->to == to;
 }
 
 } // namespace
@@ -46,8 +47,7 @@ void Graph::addUndirectedEdge(VertexId from, VertexId to, int weight)
     auto& fromNeighbors = adjacency_[static_cast<std::size_t>(from)];
     auto& toNeighbors = adjacency_[static_cast<std::size_t>(to)];
 
-    if (findNeighbor(fromNeighbors, to) != fromNeighbors.end()
-        || findNeighbor(toNeighbors, from) != toNeighbors.end()) {
+    if (hasNeighbor(fromNeighbors, to) || hasNeighbor(toNeighbors, from)) {
         throw std::invalid_argument("duplicate edges are not allowed");
     }
 
