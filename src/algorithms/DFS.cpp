@@ -33,7 +33,7 @@ RouteResult dfs(const Graph& grafo, VertexId origen, VertexId destino)
         const std::vector<Edge>& vecinos = grafo.neighbors(estado.first);
 
         if (estado.second >= vecinos.size()) {
-            pila.pop_back(); // all vecinos tried: backtrack
+            pila.pop_back(); // Retrocedemos cuando no quedan vecinos.
             continue;
         }
 
