@@ -1,6 +1,7 @@
 #include "algorithms/Dijkstra.h"
 #include "algorithms/PathUtils.h"
 
+#include <algorithm>
 #include <functional>
 #include <limits>
 #include <queue>
@@ -10,61 +11,65 @@
 
 namespace campusroute {
 
-RouteResult dijkstra(const Graph& graph, VertexId origin, VertexId destination)
+RouteResult dijkstra(const Graph& grafo, VertexId origen, VertexId destino)
 {
-    detail::validateEndpoints(graph, origin, destination);
-    const detail::Stopwatch stopwatch;
-    RouteResult result;
-    const auto n = graph.size();
-    using Distance = long long;
-    constexpr Distance infinity = std::numeric_limits<Distance>::max();
-    using Entry = std::pair<Distance, VertexId>;
+    detail::validateEndpoints(grafo, origen, destino);
+    const detail::Stopwatch cronometro;
+    RouteResult resultado;
+    const auto cantidadVertices = grafo.size();
+    using Distancia = long long;
+    constexpr Distancia infinito = std::numeric_limits<Distancia>::max();
+    using Entrada = std::pair<Distancia, VertexId>;
 
-    std::vector<Distance> distance(n, infinity);
-    std::vector<VertexId> predecessor(n, detail::kNoVertex);
-    std::vector<bool> settled(n, false);
-    // Pair comparison breaks distance ties by vertex ID.
-    std::priority_queue<Entry, std::vector<Entry>, std::greater<Entry>> frontier;
-    distance[origin] = 0;
-    frontier.emplace(0, origin);
+    std::vector<Distancia> distancia(cantidadVertices, infinito);
+    std::vector<VertexId> predecesor(cantidadVertices, detail::kNoVertex);
+    std::vector<bool> fijado(cantidadVertices, false);
+    // En caso de empate, elegimos el vértice con menor ID.
+    std::priority_queue<Entrada, std::vector<Entrada>, std::greater<Entrada>> cola;
+    distancia[origen] = 0;
+    cola.emplace(0, origen);
 
-    // Complete traversal, even when destination has already been settled.
-    while (!frontier.empty()) {
-        const auto [cost, u] = frontier.top();
-        frontier.pop();
-        if (cost != distance[u] || settled[u]) continue;
-        settled[u] = true;
-        result.visitOrder.push_back(u);
+    // Recorremos toda la componente alcanzable, incluso si llegamos al destino.
+    while (!cola.empty()) {
+        // Extraemos la entrada de menor distancia tentativa.
+        const auto [costo, actual] = cola.top();
+        cola.pop();
+        // Ignoramos entradas desactualizadas o vértices ya fijados.
+        if (costo != distancia[actual] || fijado[actual]) continue;
+        fijado[actual] = true;
+        resultado.visitOrder.push_back(actual);
 
-        for (const auto& edge : graph.neighbors(u)) {
-            ++result.examinedEdges;
-            const auto v = edge.to;
-            if (settled[v]) continue;
-            if (cost > infinity - edge.weight)
-                throw std::overflow_error("distance exceeds supported range");
-            const Distance candidate = cost + edge.weight;
-            if (candidate < distance[v]) {
-                distance[v] = candidate;
-                predecessor[v] = u;
-                frontier.emplace(candidate, v);
+        for (const auto& arista : grafo.neighbors(actual)) {
+            ++resultado.examinedEdges;
+            const auto vecino = arista.to;
+            if (fijado[vecino]) continue;
+            if (costo > infinito - arista.weight)
+                throw std::overflow_error("La distancia supera el rango permitido");
+            // Relajamos la arista si encontramos una distancia menor.
+            const Distancia nuevoCosto = costo + arista.weight;
+            if (nuevoCosto < distancia[vecino]) {
+                distancia[vecino] = nuevoCosto;
+                predecesor[vecino] = actual;
+                cola.emplace(nuevoCosto, vecino);
             }
         }
     }
 
-    if (settled[destination]) {
-        if (distance[destination] > std::numeric_limits<int>::max())
-            throw std::overflow_error("route exceeds RouteResult distance range");
-        result.reachable = true;
-        result.totalDistance = static_cast<int>(distance[destination]);
-        for (VertexId v = destination; v != origin; v = predecessor[v])
-            result.path.push_back(v);
-        result.path.push_back(origin);
-        std::reverse(result.path.begin(), result.path.end());
-        result.connections = static_cast<int>(result.path.size()) - 1;
+    // Reconstruimos la ruta siguiendo los predecesores desde el destino.
+    if (fijado[destino]) {
+        if (distancia[destino] > std::numeric_limits<int>::max())
+            throw std::overflow_error("La ruta supera el rango de distancia de RouteResult");
+        resultado.reachable = true;
+        resultado.totalDistance = static_cast<int>(distancia[destino]);
+        for (VertexId vecino = destino; vecino != origen; vecino = predecesor[vecino])
+            resultado.path.push_back(vecino);
+        resultado.path.push_back(origen);
+        std::reverse(resultado.path.begin(), resultado.path.end());
+        resultado.connections = static_cast<int>(resultado.path.size()) - 1;
     }
-    result.visitedVertices = static_cast<int>(result.visitOrder.size());
-    result.executionTimeUs = stopwatch.elapsedUs();
-    return result;
+    resultado.visitedVertices = static_cast<int>(resultado.visitOrder.size());
+    resultado.executionTimeUs = cronometro.elapsedUs();
+    return resultado;
 }
 
 } // namespace campusroute

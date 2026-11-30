@@ -8,53 +8,55 @@
 
 namespace campusroute {
 
-RouteResult dfs(const Graph& graph, VertexId origin, VertexId destination)
+RouteResult dfs(const Graph& grafo, VertexId origen, VertexId destino)
 {
-    detail::validateEndpoints(graph, origin, destination);
+    detail::validateEndpoints(grafo, origen, destino);
 
-    RouteResult result;
-    const detail::Stopwatch stopwatch;
+    RouteResult resultado;
+    const detail::Stopwatch cronometro;
 
-    const std::size_t n = graph.size();
-    std::vector<bool> discovered(n, false);
-    std::vector<VertexId> predecessor(n, detail::kNoVertex);
-    std::vector<int> parentWeight(n, 0);
+    const std::size_t cantidadVertices = grafo.size();
+    std::vector<bool> descubierto(cantidadVertices, false);
+    std::vector<VertexId> predecesor(cantidadVertices, detail::kNoVertex);
+    std::vector<int> pesoAnterior(cantidadVertices, 0);
 
-    // Iterative DFS: each frame is (vertex, index of the next neighbor to try).
-    std::vector<std::pair<VertexId, std::size_t>> stack;
+    // Cada estado guarda el vértice y el índice del siguiente vecino.
+    std::vector<std::pair<VertexId, std::size_t>> pila;
 
-    discovered[static_cast<std::size_t>(origin)] = true;
-    result.visitOrder.push_back(origin); // DFS: order of discovery
-    stack.emplace_back(origin, 0);
+    descubierto[static_cast<std::size_t>(origen)] = true;
+    resultado.visitOrder.push_back(origen); // Registramos el orden de descubrimiento.
+    pila.emplace_back(origen, 0);
 
-    // Explores the whole reachable component, even after finding the destination.
-    while (!stack.empty()) {
-        auto& frame = stack.back();
-        const std::vector<Edge>& neighbors = graph.neighbors(frame.first);
+    // Recorremos toda la componente alcanzable, incluso si encontramos el destino.
+    while (!pila.empty()) {
+        auto& estado = pila.back();
+        const std::vector<Edge>& vecinos = grafo.neighbors(estado.first);
 
-        if (frame.second >= neighbors.size()) {
-            stack.pop_back(); // all neighbors tried: backtrack
+        if (estado.second >= vecinos.size()) {
+            pila.pop_back(); // all vecinos tried: backtrack
             continue;
         }
 
-        const Edge& edge = neighbors[frame.second++]; // ascending ID
-        ++result.examinedEdges;
-        const std::size_t next = static_cast<std::size_t>(edge.to);
-        if (discovered[next]) {
+        const Edge& arista = vecinos[estado.second++]; // Vecinos en orden ascendente de ID.
+        ++resultado.examinedEdges;
+        const std::size_t vecino = static_cast<std::size_t>(arista.to);
+        if (descubierto[vecino]) {
             continue;
         }
 
-        discovered[next] = true;
-        predecessor[next] = frame.first;
-        parentWeight[next] = edge.weight;
-        result.visitOrder.push_back(edge.to);
-        stack.emplace_back(edge.to, 0); // invalidates `frame`; not used afterwards
+        // Avanzamos hacia un vecino no descubierto.
+        descubierto[vecino] = true;
+        predecesor[vecino] = estado.first;
+        pesoAnterior[vecino] = arista.weight;
+        resultado.visitOrder.push_back(arista.to);
+        // Apilamos el vecino y su siguiente índice por explorar.
+        pila.emplace_back(arista.to, 0); // No volvemos a usar el estado anterior.
     }
 
-    detail::buildRoute(predecessor, parentWeight, discovered, origin, destination, result);
-    result.visitedVertices = static_cast<int>(result.visitOrder.size());
-    result.executionTimeUs = stopwatch.elapsedUs();
-    return result;
+    detail::buildRoute(predecesor, pesoAnterior, descubierto, origen, destino, resultado);
+    resultado.visitedVertices = static_cast<int>(resultado.visitOrder.size());
+    resultado.executionTimeUs = cronometro.elapsedUs();
+    return resultado;
 }
 
 } // namespace campusroute

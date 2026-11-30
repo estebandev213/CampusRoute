@@ -4,10 +4,9 @@
 
 namespace campusroute {
 
-// Greedy shortest path with a min-priority queue and lazy deletion.
-// Processes the full reachable component; ties use the lower vertex ID.
-// Throws std::out_of_range on invalid IDs, overflow_error if the result
-// cannot be represented by RouteResult::totalDistance.
-RouteResult dijkstra(const Graph& graph, VertexId origin, VertexId destination);
+// Camino de menor distancia mediante estrategia voraz y Min-Heap.
+// Recorre toda la componente alcanzable; desempata por menor ID.
+// Lanza excepciones si los IDs son inválidos o la distancia no cabe en RouteResult.
+RouteResult dijkstra(const Graph& grafo, VertexId origen, VertexId destino);
 
 } // namespace campusroute

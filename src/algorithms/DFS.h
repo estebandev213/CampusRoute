@@ -5,10 +5,9 @@
 
 namespace campusroute {
 
-// Iterative DFS: stack of (vertex, next neighbor index), mark on discovery.
-// Does not guarantee an optimal route. Processes the whole reachable
-// component; visitOrder is the discovery order. Throws std::out_of_range for
-// invalid IDs.
-RouteResult dfs(const Graph& graph, VertexId origin, VertexId destination);
+// DFS iterativo: pila de estados con el siguiente vecino por explorar.
+// Marca al descubrir y no garantiza una ruta óptima.
+// Recorre toda la componente alcanzable; rechaza IDs inválidos.
+RouteResult dfs(const Graph& grafo, VertexId origen, VertexId destino);
 
 } // namespace campusroute
