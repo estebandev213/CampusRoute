@@ -5,9 +5,9 @@
 
 namespace campusroute {
 
-// FIFO queue, mark on discovery. Minimizes the number of connections.
-// Processes the whole component reachable from `origin`; visitOrder is the
-// queue-extraction order. Throws std::out_of_range for invalid IDs.
-RouteResult bfs(const Graph& graph, VertexId origin, VertexId destination);
+// Cola FIFO: minimiza el número de conexiones.
+// Recorre toda la componente alcanzable y registra el orden de extracción.
+// Lanza std::out_of_range si los identificadores son inválidos.
+RouteResult bfs(const Graph& grafo, VertexId origen, VertexId destino);
 
 } // namespace campusroute

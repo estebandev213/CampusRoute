@@ -1,0 +1,52 @@
+name: Build and test
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure core
+        run: cmake -S . -B build-core -DCAMPUSROUTE_BUILD_GUI=OFF -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Debug
+      - name: Build
+        run: cmake --build build-core --parallel
+      - name: Run tests
+        run: ctest --test-dir build-core --output-on-failure
+      - name: Exercise the CLI
+        run: |
+          ./build-core/campusroute_cli dijkstra A D
+          ./build-core/campusroute_cli dijkstra A E
+          ./build-core/campusroute_cli dijkstra A L
+          ./build-core/campusroute_cli dijkstra A A
+          ./build-core/campusroute_cli bfs A D
+          ./build-core/campusroute_cli dfs A D
+          if ./build-core/campusroute_cli dijkstra A Z; then
+            echo "Invalid input should fail"
+            exit 1
+          fi
+
+  desktop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          cache: true
+      - name: Configure desktop
+        run: cmake -S . -B build-gui -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Debug
+      - name: Compile Qt application
+        run: cmake --build build-gui --parallel
+      - name: Run tests
+        run: ctest --test-dir build-gui --output-on-failure
+      - name: Smoke test
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ./build-gui/CampusRoute --smoke-test
