@@ -31,10 +31,10 @@ BFS y DFS visitan vecinos en orden alfabético. Dijkstra registra solamente los 
 - connections: número de aristas en la ruta (path.size() - 1 si es alcanzable).
 - visitedVertices: tamaño de visitOrder.
 - examinedEdges: cantidad de entradas de adyacencia examinadas (una arista no dirigida puede contarse dos veces).
-- executionTimeUs: tiempo del algoritmo sin renderizado, entrada/salida ni espera de interfaz. Medición pendiente de definir en la implementación.
+- executionTimeUs: tiempo del algoritmo sin renderizado, entrada/salida ni espera de interfaz. Medido con std::chrono::steady_clock, incluyendo la reconstrucción de la ruta.
 
 Si el destino no es alcanzable, la interfaz mostrará la ausencia de ruta y no presentará distancia ni conexiones como resultados válidos. Si origen = destino, path contiene un único vértice, distancia y conexiones valen cero.
 
 ## Integración
 
-No incluir dependencias Qt en core ni algorithms. La biblioteca campusroute_core compila src/core/Graph.cpp; las futuras implementaciones de algorithms se incorporarán conforme estén listas. Las pruebas utilizan el mismo motor que la interfaz, sin duplicar algoritmos.
+No incluir dependencias Qt en core ni algorithms. La biblioteca campusroute_core compila Graph.cpp y los tres algoritmos. La opción CAMPUSROUTE_BUILD_GUI=OFF permite ejecutar CTest y la consola sin Qt. Las pruebas utilizan el mismo motor que la interfaz, sin duplicar algoritmos.

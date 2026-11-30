@@ -6,18 +6,18 @@ Proyecto académico de Análisis y Diseño de Algoritmos. CampusRoute propone vi
 
 ## Estado del proyecto
 
-**Setup inicial · Pre-alpha**
+**v0.2 · Primer avance funcional (validación pendiente)**
 
 - [x] Estructura del repositorio y configuración inicial de CMake.
 - [x] Contratos comunes para el grafo y los resultados de búsqueda.
-- [x] Ventana inicial de Qt Widgets (compilación pendiente de verificar).
+- [x] Interfaz Qt Widgets con mapa interactivo, comparación y reproducción de visitas (compilación gráfica pendiente de verificar).
 - [x] Modelo del campus de 12 vértices y 12 aristas.
-- [ ] Dijkstra con Min-Heap (prioridad de la Actividad 10).
-- [ ] BFS y DFS.
-- [ ] Visualización del grafo, recorridos y rutas.
+- [x] Dijkstra con Min-Heap.
+- [x] BFS y DFS.
+- [x] Visualización del grafo, recorridos y rutas.
 - [ ] Pruebas de ejecución y evidencias.
 
-No se han implementado todavía los algoritmos ni se han ejecutado pruebas. La interfaz inicial es únicamente un punto de partida.
+Los tres algoritmos están implementados. Se incluye una suite CTest; consultar los resultados reales de compilación antes de afirmar que las pruebas pasan.
 
 ## Tecnologías
 
@@ -49,6 +49,25 @@ cmake --build build --config Debug
 
 La ubicación del ejecutable depende del generador de CMake. Con Ninja de configuración única se encontrará habitualmente en `build/`; con Visual Studio, en `build/Debug/`.
 
+## Pruebas y consola sin Qt
+
+```bash
+cmake -S . -B build-core -DCAMPUSROUTE_BUILD_GUI=OFF -DBUILD_TESTING=ON
+cmake --build build-core --config Debug
+ctest --test-dir build-core -C Debug --output-on-failure
+```
+
+Ejemplo con Ninja o Makefiles (en Visual Studio el ejecutable se encuentra en Debug/):
+
+```bash
+./build-core/campusroute_cli dijkstra A E
+./build-core/campusroute_cli dijkstra A L
+./build-core/campusroute_cli bfs A D
+./build-core/campusroute_cli dfs A D
+```
+
+En Windows usar `campusroute_cli.exe` y la ruta del ejecutable correspondiente. Las salidas muestran la ruta, distancia, conexiones, orden de visita y métricas reales. La interfaz Qt compara los tres algoritmos, permite elegir nodos y reproducir el orden de visita.
+
 ## Arquitectura
 
 ```text
@@ -57,7 +76,7 @@ CampusRoute/
 │   ├── main.cpp
 │   ├── core/          # Contratos del modelo y resultados
 │   ├── algorithms/    # BFS, DFS y Dijkstra
-│   ├── ui/            # Ventana inicial y futura visualización
+│   ├── ui/            # Ventana y visualización interactiva
 │   └── controllers/   # Integración prevista
 ├── resources/         # Recursos visuales
 ├── tests/             # Pruebas y resultados esperados
@@ -65,7 +84,7 @@ CampusRoute/
 └── CMakeLists.txt
 ```
 
-Los algoritmos no dependerán de Qt. Los archivos de implementación se incorporarán a CMake cuando estén desarrollados.
+El motor no depende de Qt y se compila como biblioteca estática. La consola, la interfaz y las pruebas reutilizan el mismo código.
 
 ## Equipo y flujo de trabajo
 
@@ -77,10 +96,10 @@ Los algoritmos no dependerán de Qt. Los archivos de implementación se incorpor
 
 Cada integrante implementa su módulo, añade pruebas y explica sus decisiones. Los cambios se integran mediante pull requests hacia `main`. La protección de rama no está configurada automáticamente.
 
-Consultar [el contrato técnico](docs/architecture.md), [los datos del campus](docs/campus.md) y [los casos de prueba](tests/README.md).
+Consultar [el contrato técnico](docs/architecture.md), [los datos del campus](docs/campus.md) y [los casos de prueba](tests/README.md). Consultar además [las decisiones de implementación](docs/implementation.md).
 
 ## Actividad 10
 
-La prioridad es contar con Dijkstra completamente funcional, pruebas reales, capturas y documentación del avance. BFS y DFS pueden encontrarse en desarrollo. La interfaz visual complementa el objetivo académico, no sustituye la implementación.
+La prioridad es contar con Dijkstra completamente funcional, pruebas reales, capturas y documentación del avance. BFS y DFS también están implementados. La interfaz visual complementa el objetivo académico, no sustituye la implementación.
 
 Los datos son simulados: CampusRoute no proporciona navegación real ni utiliza GPS.
