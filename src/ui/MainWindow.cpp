@@ -43,7 +43,7 @@ QFrame* panel()
     frame->setObjectName("panel");
     return frame;
 }
-QLabel* metric(QGridLayout* layout,int column,const QString& title)
+QLabel* makeMetricCard(QGridLayout* layout,int column,const QString& title)
 {
     auto* card=panel();
     auto* box=new QVBoxLayout(card);
@@ -54,7 +54,7 @@ QLabel* metric(QGridLayout* layout,int column,const QString& title)
     layout->addWidget(card,0,column);
     return value;
 }
-const char* style=R"(
+const char* kWindowStyle=R"(
 QMainWindow,QWidget#root { background:#0f172a; color:#e2e8f0; }
 QWidget { font-family:'Segoe UI'; font-size:13px; color:#e2e8f0; }
 QFrame#panel { background:#1e293b; border:1px solid #334155; border-radius:12px; }
@@ -84,7 +84,7 @@ MainWindow::MainWindow(QWidget* parent)
     setMinimumSize(960,720);
     auto* root=new QWidget;
     root->setObjectName("root");
-    root->setStyleSheet(style);
+    root->setStyleSheet(kWindowStyle);
     setCentralWidget(root);
     auto* main=new QVBoxLayout(root);
     main->setContentsMargins(20,16,20,16); main->setSpacing(12);
@@ -140,11 +140,11 @@ MainWindow::MainWindow(QWidget* parent)
     right->addWidget(mapPanel,1);
 
     auto* metrics=new QGridLayout; metrics->setSpacing(7);
-    distance_=metric(metrics,0,"Distancia");
-    connections_=metric(metrics,1,"Conexiones");
-    visited_=metric(metrics,2,"Visitados");
-    examined_=metric(metrics,3,"Adyacencias");
-    time_=metric(metrics,4,"Tiempo (µs)");
+    distance_=makeMetricCard(metrics,0,"Distancia");
+    connections_=makeMetricCard(metrics,1,"Conexiones");
+    visited_=makeMetricCard(metrics,2,"Visitados");
+    examined_=makeMetricCard(metrics,3,"Adyacencias");
+    time_=makeMetricCard(metrics,4,"Tiempo (µs)");
     right->addLayout(metrics);
     auto* summary=panel(); auto* summaryLayout=new QVBoxLayout(summary);
     summaryLayout->setContentsMargins(12,8,12,8);
