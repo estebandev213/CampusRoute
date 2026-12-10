@@ -99,9 +99,9 @@ Medianas de 30 ejecuciones por algoritmo y tamaño, en microsegundos. El experim
 
 | Cuadrícula | Vértices | Aristas | BFS (µs) | DFS (µs) | Dijkstra (µs) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 10 × 10 | 100 | 180 | 2,00 | 3,60 | 3,40 |
-| 30 × 30 | 900 | 1 740 | 8,00 | 24,25 | 22,70 |
-| 100 × 100 | 10 000 | 19 800 | 153,45 | 339,30 | 1 005,30 |
+| 10 × 10 | 100 | 180 | 2,10 | 3,60 | 3,40 |
+| 30 × 30 | 900 | 1 740 | 7,60 | 16,60 | 20,45 |
+| 100 × 100 | 10 000 | 19 800 | 151,00 | 331,00 | 1 012,55 |
 
 BFS fue el más rápido en las tres cuadrículas de esta ejecución. Dijkstra obtuvo la menor distancia en las tres. En la mayor recorrió 4 866 m simulados mediante 206 conexiones. BFS obtuvo 198 conexiones con una distancia de 10 137 m.
 

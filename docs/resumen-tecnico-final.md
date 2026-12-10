@@ -55,9 +55,9 @@ El generador produce redes conexas de 100, 900 y 10 000 vértices. Se reutilizó
 
 | Vértices | Mediana BFS / DFS / Dijkstra (µs) | Distancia BFS / DFS / Dijkstra (m) | Conexiones BFS / DFS / Dijkstra |
 | ---: | --- | --- | --- |
-| 100 | 2,00 / 3,60 / 3,40 | 770 / 4 615 / 444 | 18 / 90 / 18 |
-| 900 | 8,00 / 24,25 / 22,70 | 2 586 / 43 813 / 1 605 | 58 / 870 / 60 |
-| 10 000 | 153,45 / 339,30 / 1 005,30 | 10 137 / 499 700 / 4 866 | 198 / 9 900 / 206 |
+| 100 | 2,10 / 3,60 / 3,40 | 770 / 4 615 / 444 | 18 / 90 / 18 |
+| 900 | 7,60 / 16,60 / 20,45 | 2 586 / 43 813 / 1 605 | 58 / 870 / 60 |
+| 10 000 | 151,00 / 331,00 / 1 012,55 | 10 137 / 499 700 / 4 866 | 198 / 9 900 / 206 |
 
 El benchmark valida extremos, adyacencias, suma de pesos, mínimo Manhattan de BFS y distancia de Dijkstra frente a las otras rutas. Las 270 muestras conservaron los conteos esperados de visitas y adyacencias para cada cuadrícula. [Datos y entorno](../results/README.md)
 
@@ -65,7 +65,7 @@ El benchmark valida extremos, adyacencias, suma de pesos, mínimo Manhattan de B
 
 El mejor caso global de BFS y DFS es Θ(V) con origen aislado, porque los vectores se inicializan para todo el grafo. En grafos conexos ambos hacen Θ(V + E) y usan O(V) de memoria auxiliar. Dijkstra también tiene un mejor caso Θ(V) para un origen aislado. Su cota de peor caso es O((V + E) log V) en grafos simples y su espacio auxiliar es O(V + E) por las entradas pendientes del heap. El costo de reconstrucción es lineal en la longitud del camino devuelto.
 
-La mediana de BFS fue la menor en las tres cuadrículas. El costo del heap ganó peso relativo en la cuadrícula de 10 000 vértices, donde Dijkstra tardó una mediana de 1 005,30 µs. A cambio, encontró una ruta aproximadamente un 52 % más corta en distancia que BFS, con ocho conexiones adicionales. DFS resultó apropiado para demostrar la exploración en profundidad y el efecto del orden de vecinos en el camino elegido. Los tiempos corresponden a una semilla, una consulta por tamaño, grafos dispersos de grado máximo cuatro y un solo equipo. La comparación con la teoría y la variabilidad de las muestras se desarrollan en el [análisis experimental](analisis-experimental.md).
+La mediana de BFS fue la menor en las tres cuadrículas. El costo del heap ganó peso relativo en la cuadrícula de 10 000 vértices, donde Dijkstra tardó una mediana de 1 012,55 µs. Encontró una ruta aproximadamente un 52 % más corta en distancia que BFS, con ocho conexiones adicionales. DFS resultó apropiado para demostrar la exploración en profundidad y el efecto del orden de vecinos en el camino elegido. Los tiempos corresponden a una semilla, una consulta por tamaño, grafos dispersos de grado máximo cuatro y un solo equipo. La comparación con la teoría y la variabilidad de las muestras se desarrollan en el [análisis experimental](analisis-experimental.md).
 
 ## Verificación para la presentación
 

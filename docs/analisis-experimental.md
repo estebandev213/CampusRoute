@@ -12,21 +12,21 @@ El ejecutable `campusroute_benchmark` invoca directamente los mismos BFS, DFS y 
 
 Cada combinación tuvo 3 calentamientos y 30 repeticiones medidas (270 muestras y 27 calentamientos en total). Las seis permutaciones de ejecución se repiten cinco veces por tamaño. Cada algoritmo aparece diez veces en cada posición. El intervalo de `std::chrono::steady_clock` empieza antes de invocar el algoritmo y termina cuando devuelve `RouteResult`. Incluye validación de IDs, inicialización, recorrido, instrumentación interna y reconstrucción. Se generan los grafos de antemano para cada lote y se validan las rutas, resumen tiempos y escriben archivos fuera de los intervalos medidos. La mediana describe el tiempo típico de cada combinación y la desviación estándar usa el divisor `n = 30`.
 
-El experimento se ejecutó el **9 de diciembre de 2026 a las 20:20, UTC−5** (10 de diciembre a las 01:20 UTC). Se usó Windows 11 Pro, compilación 26300, AMD Ryzen 5 5600G y GNU 15.1.0 de MinGW en Release. El [registro generado](../results/benchmark_environment.txt) identifica el commit completo y el estado limpio de las fuentes al compilar.
+El experimento se ejecutó el **9 de diciembre de 2026 a las 20:28, UTC−5** (10 de diciembre a las 01:28 UTC). Se usó Windows 11 Pro, compilación 26300, AMD Ryzen 5 5600G y GNU 15.1.0 de MinGW en Release. El [registro generado](../results/benchmark_environment.txt) identifica el commit completo y el estado limpio de las fuentes al compilar.
 
 ## Mediciones y rutas
 
 | V | Algoritmo | Mín. (µs) | Máx. (µs) | Media (µs) | Mediana (µs) | Desv. (µs) | Distancia (m) | Conexiones |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | BFS | 1,80 | 2,40 | 2,05 | 2,00 | 0,17 | 770 | 18 |
-| 100 | DFS | 3,20 | 5,50 | 3,70 | 3,60 | 0,44 | 4 615 | 90 |
-| 100 | Dijkstra | 3,10 | 5,10 | 3,50 | 3,40 | 0,38 | 444 | 18 |
-| 900 | BFS | 7,60 | 10,60 | 8,34 | 8,00 | 0,87 | 2 586 | 58 |
-| 900 | DFS | 16,00 | 29,70 | 24,00 | 24,25 | 2,87 | 43 813 | 870 |
-| 900 | Dijkstra | 20,50 | 54,10 | 25,70 | 22,70 | 7,94 | 1 605 | 60 |
-| 10 000 | BFS | 126,20 | 185,80 | 151,00 | 153,45 | 15,29 | 10 137 | 198 |
-| 10 000 | DFS | 281,40 | 537,40 | 345,56 | 339,30 | 47,82 | 499 700 | 9 900 |
-| 10 000 | Dijkstra | 960,10 | 1 090,40 | 1 007,51 | 1 005,30 | 28,85 | 4 866 | 206 |
+| 100 | BFS | 1,90 | 4,60 | 2,29 | 2,10 | 0,55 | 770 | 18 |
+| 100 | DFS | 3,20 | 6,00 | 3,85 | 3,60 | 0,68 | 4 615 | 90 |
+| 100 | Dijkstra | 3,10 | 11,00 | 4,03 | 3,40 | 1,60 | 444 | 18 |
+| 900 | BFS | 7,40 | 11,00 | 7,89 | 7,60 | 0,87 | 2 586 | 58 |
+| 900 | DFS | 15,80 | 30,60 | 20,99 | 16,60 | 5,49 | 43 813 | 870 |
+| 900 | Dijkstra | 20,00 | 37,60 | 22,79 | 20,45 | 3,94 | 1 605 | 60 |
+| 10 000 | BFS | 128,20 | 227,70 | 154,12 | 151,00 | 21,48 | 10 137 | 198 |
+| 10 000 | DFS | 288,60 | 410,50 | 341,06 | 331,00 | 32,23 | 499 700 | 9 900 |
+| 10 000 | Dijkstra | 968,30 | 1 100,40 | 1 016,88 | 1 012,55 | 30,34 | 4 866 | 206 |
 
 Los resultados completos están en los [datos individuales](../results/benchmark_raw.csv) y el [resumen](../results/benchmark_summary.csv). Las gráficas usan los CSV como fuente.
 
@@ -57,9 +57,9 @@ Dijkstra añade operaciones de inserción y extracción de la cola de prioridad.
 
 ## Comportamiento observado
 
-De 100 a 10 000 vértices, `V + E` creció 106,43 veces. La mediana creció 76,72 veces para BFS, 94,25 para DFS y 295,68 para Dijkstra. El primer salto (100 → 900) multiplicó los tiempos por 4,00, 6,74 y 6,68 respectivamente. El segundo (900 → 10 000) los multiplicó por 19,18, 13,99 y 44,29. El aumento más fuerte de Dijkstra en la cuadrícula mayor es compatible con el trabajo del heap. Las tres observaciones no permiten estimar un exponente ni medir por separado las operaciones de cada estructura.
+De 100 a 10 000 vértices, `V + E` creció 106,43 veces. La mediana creció 71,90 veces para BFS, 91,94 para DFS y 297,81 para Dijkstra. El primer salto (100 → 900) multiplicó los tiempos por 3,62, 4,61 y 6,01 respectivamente. El segundo (900 → 10 000) los multiplicó por 19,87, 19,94 y 49,51. El aumento más fuerte de Dijkstra en la cuadrícula mayor es compatible con el trabajo del heap. Las tres observaciones no permiten estimar un exponente ni medir por separado las operaciones de cada estructura.
 
-BFS fue la opción más rápida por mediana en esta ejecución y logró las conexiones mínimas de Manhattan. En las cuadrículas de 900 y 10 000 vértices, Dijkstra aceptó dos y ocho conexiones adicionales, respectivamente, para recorrer menos metros. DFS siguió los IDs de vecinos en profundidad y produjo recorridos con rutas extensas. La misma cantidad de adyacencias examinadas puede resultar en costos distintos por gestión de cola, pila o heap, asignaciones de memoria y longitud de la ruta reconstruida. En 900 vértices, la mediana de Dijkstra quedó por debajo de la de DFS, mientras que su promedio fue mayor y su máximo alcanzó 54,10 µs.
+BFS fue la opción más rápida por mediana en esta ejecución y logró las conexiones mínimas de Manhattan. En las cuadrículas de 900 y 10 000 vértices, Dijkstra aceptó dos y ocho conexiones adicionales, respectivamente, para recorrer menos metros. DFS siguió los IDs de vecinos en profundidad y produjo recorridos con rutas extensas. La misma cantidad de adyacencias examinadas puede resultar en costos distintos por gestión de cola, pila o heap, asignaciones de memoria y longitud de la ruta reconstruida. En 100 vértices, Dijkstra obtuvo una mediana de 3,40 µs y DFS de 3,60 µs. Los promedios quedaron en 4,03 µs y 3,85 µs, respectivamente, con un máximo de 11,00 µs para Dijkstra.
 
 ### Cuándo utilizar cada algoritmo
 
