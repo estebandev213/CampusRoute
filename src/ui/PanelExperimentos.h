@@ -4,6 +4,7 @@
 
 class QLabel;
 class QTableWidget;
+class BenchmarkChart;
 
 class PanelExperimentos : public QWidget
 {
@@ -15,4 +16,5 @@ private:
 
     QLabel* estado_;
     QTableWidget* tabla_;
+    BenchmarkChart* chart_;
 };
