@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstddef>
+#include <limits>
 #include <stdexcept>
 #include <vector>
 
@@ -13,39 +14,39 @@ namespace campusroute::detail {
 
 constexpr VertexId kNoVertex = -1;
 
-inline void validateEndpoints(const Graph& graph, VertexId origin, VertexId destination)
+inline void validateEndpoints(const Graph& grafo, VertexId origen, VertexId destino)
 {
-    if (!graph.contains(origin) || !graph.contains(destination)) {
-        throw std::out_of_range("origin or destination is outside the graph");
+    if (!grafo.contains(origen) || !grafo.contains(destino)) {
+        throw std::out_of_range("El origen o el destino está fuera del grafo");
     }
 }
 
-inline void buildRoute(const std::vector<VertexId>& predecessor,
-                       const std::vector<int>& parentWeight,
-                       const std::vector<bool>& discovered,
-                       VertexId origin,
-                       VertexId destination,
-                       RouteResult& result)
+inline void buildRoute(const std::vector<VertexId>& predecesor,
+                       const std::vector<int>& pesoAnterior,
+                       const std::vector<bool>& descubierto,
+                       VertexId origen,
+                       VertexId destino,
+                       RouteResult& resultado)
 {
-    if (!discovered[static_cast<std::size_t>(destination)]) {
-        result.reachable = false;
-        result.path.clear();
-        result.totalDistance = 0;
-        result.connections = 0;
+    if (!descubierto[static_cast<std::size_t>(destino)]) {
         return;
     }
 
-    int distance = 0;
-    for (VertexId v = destination; v != origin; v = predecessor[static_cast<std::size_t>(v)]) {
-        result.path.push_back(v);
-        distance += parentWeight[static_cast<std::size_t>(v)];
+    int distancia = 0;
+    for (VertexId actual = destino; actual != origen; actual = predecesor[actual]) {
+        const int peso = pesoAnterior[actual];
+        if (distancia > std::numeric_limits<int>::max() - peso) {
+            throw std::overflow_error("La ruta supera el rango de distancia de RouteResult");
+        }
+        distancia += peso;
+        resultado.path.push_back(actual);
     }
-    result.path.push_back(origin);
-    std::reverse(result.path.begin(), result.path.end());
+    resultado.path.push_back(origen);
+    std::reverse(resultado.path.begin(), resultado.path.end());
 
-    result.reachable = true;
-    result.totalDistance = distance;
-    result.connections = static_cast<int>(result.path.size()) - 1;
+    resultado.reachable = true;
+    resultado.totalDistance = distancia;
+    resultado.connections = static_cast<int>(resultado.path.size() - 1);
 }
 
 class Stopwatch {
