@@ -1,5 +1,6 @@
 #include "ui/MainWindow.h"
 #include "ui/GraphView.h"
+#include "ui/PanelExperimentos.h"
 #include "algorithms/BFS.h"
 #include "algorithms/DFS.h"
 #include "algorithms/Dijkstra.h"
@@ -12,13 +13,12 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QSlider>
+#include <QTabWidget>
 #include <QTableWidget>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QWidget>
 #include <QStringList>
-#include <QFont>
-#include <QApplication>
 #include <QAbstractItemView>
 #include <exception>
 
@@ -61,6 +61,7 @@ QFrame#panel { background:#1e293b; border:1px solid #334155; border-radius:12px;
 QLabel#brand { font-size:28px; font-weight:700; color:#34d399; }
 QLabel#heading { font-size:16px; font-weight:600; }
 QLabel#muted { color:#94a3b8; font-size:11px; }
+QLabel#warning { color:#fcd34d; }
 QLabel#metric { color:#f1f5f9; font-size:19px; font-weight:700; }
 QLabel#route { color:#6ee7b7; font-size:20px; font-weight:600; }
 QComboBox,QPushButton { background:#26364c; border:1px solid #475569; border-radius:7px; padding:8px 10px; }
@@ -69,6 +70,10 @@ QPushButton:hover { background:#334b64; }
 QPushButton#primary { background:#0e755b; border-color:#10b981; font-weight:600; }
 QPushButton#primary:hover { background:#12836a; }
 QPushButton:disabled { color:#64748b; background:#1b283a; border-color:#334155; }
+QPushButton:focus,QComboBox:focus { border-color:#38bdf8; }
+QTabWidget::pane { border:1px solid #334155; border-radius:8px; }
+QTabBar::tab { color:#94a3b8; padding:8px 18px; border-bottom:2px solid transparent; }
+QTabBar::tab:selected { color:#e2e8f0; border-color:#10b981; }
 QTableWidget { background:#172338; alternate-background-color:#1e293b; gridline-color:#334155; border:none; }
 QHeaderView::section { background:#26364c; color:#cbd5e1; padding:6px; border:0; font-weight:600; }
 QSlider::groove:horizontal { height:5px; background:#475569; border-radius:2px; }
@@ -86,16 +91,28 @@ MainWindow::MainWindow(QWidget* parent)
     root->setObjectName("root");
     root->setStyleSheet(kWindowStyle);
     setCentralWidget(root);
-    auto* main=new QVBoxLayout(root);
-    main->setContentsMargins(20,16,20,16); main->setSpacing(12);
+    auto* exterior = new QVBoxLayout(root);
+    exterior->setContentsMargins(18, 14, 18, 14);
+    exterior->setSpacing(10);
 
     auto* header=new QHBoxLayout;
     auto* brand=new QVBoxLayout;
     brand->addWidget(text("CampusRoute","brand"));
     brand->addWidget(text("UNIVERSITY PATHFINDING LAB","muted"));
     header->addLayout(brand); header->addStretch();
-    header->addWidget(text("C++17  /  Qt 6   ·   12 vértices  /  12 aristas","muted"));
-    main->addLayout(header);
+    auto* datosCampus = text("Campus simulado · 12 vértices, 12 aristas", "muted");
+    datosCampus->setWordWrap(false);
+    header->addWidget(datosCampus);
+    exterior->addLayout(header);
+    auto* pestanas = new QTabWidget;
+    auto* campus = new QWidget;
+    pestanas->addTab(campus, "Campus");
+    pestanas->addTab(new PanelExperimentos, "Experimentos");
+    exterior->addWidget(pestanas, 1);
+
+    auto* main = new QVBoxLayout(campus);
+    main->setContentsMargins(10, 10, 10, 10);
+    main->setSpacing(10);
 
     auto* body=new QHBoxLayout;
     auto* sidebar=panel(); sidebar->setFixedWidth(270);
@@ -103,6 +120,9 @@ MainWindow::MainWindow(QWidget* parent)
     controls->setContentsMargins(16,16,16,16); controls->setSpacing(9);
     controls->addWidget(text("Planificar ruta","heading"));
     origin_=new QComboBox; destination_=new QComboBox; algorithm_=new QComboBox;
+    origin_->setAccessibleName("Origen");
+    destination_->setAccessibleName("Destino");
+    algorithm_->setAccessibleName("Algoritmo");
     for(int v=0;v<static_cast<int>(graph_.size());++v){
         const auto name=QString(QChar(static_cast<char>('A'+v)))+" · "+QString::fromStdString(graph_.name(v));
         origin_->addItem(name,v); destination_->addItem(name,v);
@@ -123,10 +143,11 @@ MainWindow::MainWindow(QWidget* parent)
     controls->addWidget(replay_); controls->addWidget(pause_);
     controls->addWidget(text("Velocidad","muted"));
     speed_=new QSlider(Qt::Horizontal); speed_->setRange(1,10); speed_->setValue(5);
+    speed_->setAccessibleName("Velocidad de reproducción");
     controls->addWidget(speed_);
     controls->addStretch();
-    controls->addWidget(text("Mapa: clic para destino, Shift + clic para origen. Azul: visitado / origen. Ámbar: destino. Verde: ruta.","muted"));
-    controls->addWidget(text("Campus simulado. Distancias en metros; no utiliza GPS.","muted"));
+    controls->addWidget(text("Clic en el mapa para elegir destino. Mayús + clic para elegir origen.", "muted"));
+    controls->addWidget(text("Azul · exploración   Ámbar · destino   Verde · ruta", "muted"));
     body->addWidget(sidebar);
 
     auto* right=new QVBoxLayout;
@@ -134,7 +155,9 @@ MainWindow::MainWindow(QWidget* parent)
     mapLayout->setContentsMargins(12,10,12,10);
     auto* mapTitle=new QHBoxLayout;
     mapTitle->addWidget(text("Mapa del campus","heading")); mapTitle->addStretch();
-    mapTitle->addWidget(text("Grafo no dirigido ponderado","muted"));
+    auto* tipoGrafo = text("Grafo no dirigido ponderado", "muted");
+    tipoGrafo->setWordWrap(false);
+    mapTitle->addWidget(tipoGrafo);
     mapLayout->addLayout(mapTitle);
     map_=new GraphView(graph_); mapLayout->addWidget(map_,1);
     right->addWidget(mapPanel,1);
@@ -157,9 +180,9 @@ MainWindow::MainWindow(QWidget* parent)
 
     auto* compPanel=panel(); auto* compLayout=new QVBoxLayout(compPanel);
     compLayout->setContentsMargins(12,8,12,8);
-    compLayout->addWidget(text("Comparación de algoritmos · mismos origen y destino","heading"));
-    comparison_=new QTableWidget(3,6);
-    comparison_->setHorizontalHeaderLabels({"Algoritmo","Ruta","Distancia","Conexiones","Visitados","Adyacencias"});
+    compLayout->addWidget(text("Comparación para la misma consulta","heading"));
+    comparison_=new QTableWidget(3,7);
+    comparison_->setHorizontalHeaderLabels({"Algoritmo","Ruta","Distancia","Conexiones","Visitados","Adyacencias","Tiempo (µs)"});
     comparison_->verticalHeader()->hide();
     comparison_->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     comparison_->horizontalHeader()->setSectionResizeMode(1,QHeaderView::Stretch);
@@ -167,7 +190,11 @@ MainWindow::MainWindow(QWidget* parent)
     comparison_->setSelectionMode(QAbstractItemView::NoSelection);
     comparison_->setAlternatingRowColors(true);
     comparison_->verticalHeader()->setDefaultSectionSize(25);
-    comparison_->setFixedHeight(111);
+    comparison_->horizontalHeader()->setFixedHeight(32);
+    comparison_->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    comparison_->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    comparison_->setFixedHeight(comparison_->horizontalHeader()->height()
+                                + 3 * comparison_->verticalHeader()->defaultSectionSize() + 6);
     compLayout->addWidget(comparison_); main->addWidget(compPanel);
 
     timer_=new QTimer(this);
@@ -203,6 +230,7 @@ void MainWindow::stopReplay()
 void MainWindow::reset()
 {
     stopReplay(); hasResults_=false; replay_->setEnabled(false);
+    status_->setStyleSheet({});
     status_->setText("Selecciona los lugares y ejecuta un algoritmo.");
     route_->setText("—"); order_->setText("Orden de visita: —");
     for(auto* label:{distance_,connections_,visited_,examined_,time_}) label->setText("—");
@@ -210,27 +238,33 @@ void MainWindow::reset()
     comparison_->clearContents();
     for(int row=0;row<3;++row) {
         comparison_->setItem(row,0,new QTableWidgetItem(names[row]));
-        for(int col=1;col<6;++col) comparison_->setItem(row,col,new QTableWidgetItem("—"));
+        for (int columna = 1; columna < comparison_->columnCount(); ++columna) {
+            comparison_->setItem(row, columna, new QTableWidgetItem("—"));
+        }
     }
 }
 void MainWindow::execute()
 {
     stopReplay();
     try {
-        const int a=origin_->currentIndex(),b=destination_->currentIndex();
-        results_[0]=campusroute::bfs(graph_,a,b);
-        results_[1]=campusroute::dfs(graph_,a,b);
-        results_[2]=campusroute::dijkstra(graph_,a,b);
+        const int origen = origin_->currentIndex();
+        const int destino = destination_->currentIndex();
+        results_[0] = campusroute::bfs(graph_, origen, destino);
+        results_[1] = campusroute::dfs(graph_, origen, destino);
+        results_[2] = campusroute::dijkstra(graph_, origen, destino);
         hasResults_=true; replay_->setEnabled(true);
         updateComparison(); showResult();
-    } catch(const std::exception& e) {
-        reset(); status_->setText("Error: "+QString::fromUtf8(e.what()));
+    } catch (const std::exception& error) {
+        reset();
+        status_->setStyleSheet("color: #fcd34d;");
+        status_->setText("Error: " + QString::fromUtf8(error.what()));
     }
 }
 void MainWindow::showResult()
 {
     if(!hasResults_) return;
     const int a=algorithm_->currentIndex(); const auto& r=results_[a];
+    status_->setStyleSheet(r.reachable ? QString{} : "color: #fcd34d;");
     status_->setText(names[a]+(r.reachable?" · Ruta encontrada":" · Destino inalcanzable"));
     route_->setText(r.reachable?ids(r.path):QString("No existe una ruta"));
     distance_->setText(r.reachable?QString::number(r.totalDistance)+" m":QString("—"));
@@ -243,13 +277,24 @@ void MainWindow::showResult()
 }
 void MainWindow::updateComparison()
 {
-    for(int i=0;i<3;++i){
-        const auto& r=results_[i];
-        const std::array<QString,6> cells{names[i],r.reachable?ids(r.path):QString("Inalcanzable"),
-            r.reachable?QString::number(r.totalDistance)+" m":QString("—"),
-            r.reachable?QString::number(r.connections):QString("—"),
-            QString::number(r.visitedVertices),QString::number(r.examinedEdges)};
-        for(int j=0;j<6;++j) comparison_->setItem(i,j,new QTableWidgetItem(cells[j]));
+    for (int fila = 0; fila < comparison_->rowCount(); ++fila) {
+        const auto& resultado = results_[fila];
+        const std::array<QString, 7> celdas{
+            names[fila], resultado.reachable ? ids(resultado.path) : QString("Inalcanzable"),
+            resultado.reachable ? QString::number(resultado.totalDistance) + " m" : QString("—"),
+            resultado.reachable ? QString::number(resultado.connections) : QString("—"),
+            QString::number(resultado.visitedVertices), QString::number(resultado.examinedEdges),
+            QString::number(resultado.executionTimeUs, 'f', 2)
+        };
+        for (int columna = 0; columna < comparison_->columnCount(); ++columna) {
+            auto* celda = new QTableWidgetItem(celdas[columna]);
+            if (columna == 1) {
+                celda->setToolTip(celdas[columna]);
+            } else if (columna > 1) {
+                celda->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+            }
+            comparison_->setItem(fila, columna, celda);
+        }
     }
 }
 void MainWindow::startReplay()
@@ -257,7 +302,9 @@ void MainWindow::startReplay()
     if(!hasResults_) return;
     stopReplay(); step_=0; pause_->setEnabled(true);
     map_->showState(origin_->currentIndex(),destination_->currentIndex(),{},{});
+    status_->setStyleSheet({});
     status_->setText("Reproducción del orden de visita registrado");
+    order_->setText("Orden de visita: —");
     timer_->start(1050-speed_->value()*90);
 }
 void MainWindow::advanceReplay()

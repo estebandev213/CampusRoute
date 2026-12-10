@@ -49,7 +49,7 @@ GraphView::GraphView(const campusroute::Graph& graph, QWidget* parent)
     setBackgroundBrush(QColor("#111c2e"));
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    setMinimumSize(440,330);
+    setMinimumSize(430,250);
     canvas_->setSceneRect(0,0,910,520);
     showState(0,4,{},{});
 }
@@ -61,13 +61,13 @@ void GraphView::showState(int origin,int destination,const std::vector<int>& vis
     const QColor grid("#1c2b40");
     for (int x=10;x<910;x+=25) canvas_->addLine(x,0,x,520,QPen(grid,0));
     for (int y=10;y<520;y+=25) canvas_->addLine(0,y,910,y,QPen(grid,0));
-    QFont weightFont("Segoe UI",11);
+    QFont weightFont("Segoe UI",12);
     for (int a=0;a<static_cast<int>(graph_.size());++a) {
         for (const auto& e:graph_.neighbors(a)) {
             if (e.to<=a) continue;
             const auto p=positions.at(a),q=positions.at(e.to);
             const bool active=onRoute(path,a,e.to);
-            QPen pen(QColor(active?"#34d399":"#536783"),active?5.0:2.0);
+            QPen pen(QColor(active?"#10b981":"#536783"),active?5.0:2.0);
             pen.setCapStyle(Qt::RoundCap);
             canvas_->addLine(QLineF(p,q),pen);
             const auto middle=(p+q)/2;
@@ -75,7 +75,7 @@ void GraphView::showState(int origin,int destination,const std::vector<int>& vis
                                       QPen(Qt::NoPen),QBrush(QColor("#111c2e")));
             bg->setZValue(1);
             auto* label=centered(canvas_,QString::number(e.weight)+" m",middle,
-                                 QColor(active?"#a7f3d0":"#94a3b8"),weightFont);
+                                 QColor(active?"#a7f3d0":"#cbd5e1"),weightFont);
             label->setZValue(2);
         }
     }
@@ -85,7 +85,7 @@ void GraphView::showState(int origin,int destination,const std::vector<int>& vis
         const QColor fill(route?"#155c48":seen?"#124e70":"#263952");
         QColor border(route?"#6ee7b7":seen?"#38bdf8":"#8294ae");
         if (v==origin || v==destination) {
-            const QColor ring(v==origin?"#38bdf8":"#fbbf24");
+            const QColor ring(v==destination?"#f59e0b":"#38bdf8");
             canvas_->addEllipse(QRectF(p-QPointF(29,29),QSizeF(58,58)),QPen(ring,2.5),QBrush(Qt::NoBrush))->setZValue(3);
         }
         auto* node=canvas_->addEllipse(QRectF(p-QPointF(23,23),QSizeF(46,46)),QPen(border,2),QBrush(fill));

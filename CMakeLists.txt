@@ -51,6 +51,8 @@ if(CAMPUSROUTE_BUILD_GUI)
         src/ui/MainWindow.cpp
         src/ui/GraphView.h
         src/ui/GraphView.cpp
+        src/ui/PanelExperimentos.h
+        src/ui/PanelExperimentos.cpp
     )
     target_link_libraries(CampusRoute PRIVATE Qt6::Widgets campusroute_core)
     set_target_properties(CampusRoute PROPERTIES WIN32_EXECUTABLE ON MACOSX_BUNDLE ON)
