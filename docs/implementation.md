@@ -1,19 +1,17 @@
-# Primer avance funcional
+# Decisiones de implementación
+
+## BFS y DFS
+
+BFS marca al descubrir y encola para respetar el orden de los niveles desde el origen. DFS mantiene una pila de pares (vértice, índice del siguiente vecino). Cuando agota los vecinos de un vértice, retira su estado y retoma el último índice guardado en el anterior. Los descubrimientos registran predecesor y peso para reconstruir la ruta al terminar. Se comprueba el rango de cada suma antes de acumular el peso. El dato de distancia puede llegar hasta `INT_MAX`, incluso para rutas que incluyen aristas de peso cero.
 
 ## Dijkstra
 
-El motor utiliza una cola de prioridad mínima de pares (distancia, ID). Inicializa las distancias a infinito, fija el origen en cero y extrae el vértice pendiente de menor distancia. Descarta entradas desactualizadas, fija cada vértice una sola vez y relaja las aristas con pesos no negativos. En caso de empate, el menor ID tiene prioridad. La ruta se reconstruye a partir de predecesores.
+`std::priority_queue` con `std::greater` extrae el par (distancia, ID) mínimo. El algoritmo conserva la mejor distancia tentativa de cada vértice en `long long`. Una mejora registra un nuevo predecesor y una nueva entrada en la cola. Se descartan entradas obsoletas al extraerlas. Solo se cuentan visitas a vértices fijados. La ruta se construye siguiendo predecesores y se comprueba que la distancia quepa en `RouteResult`.
 
-Se procesa toda la componente alcanzable para comparar los recorridos. La complejidad temporal es O((V+E) log V) para grafos simples; el espacio auxiliar es O(V+E) por las posibles entradas desactualizadas del heap. Se usa long long internamente y se rechazan las distancias que excedan el rango de RouteResult.
+El desempate por ID se aplica entre los candidatos ya en la cola de prioridad. Una ruta alternativa del mismo costo conserva el primer predecesor. CTest cubre pesos cero, empates, entradas obsoletas, destinos aislados, igualdad de extremos e IDs fuera de rango.
 
-## Interfaz
+## Mapa y experimentos
 
-La ventana Qt emplea el mismo motor que la consola y las pruebas. Calcula los tres algoritmos con las mismas entradas y compara rutas, distancias, conexiones y vértices/adyacencias examinados. La animación reproduce el orden de visita registrado, no las operaciones internas de las estructuras de datos. El mapa es esquemático.
+La ventana de Qt calcula las rutas con los tres algoritmos ante la misma consulta y actualiza el mapa al elegir el algoritmo. La animación reproduce el orden de visita registrado. El mapa incluye nombres y pesos simulados, un marcador de origen y destino y colores para distinguir exploración y ruta.
 
-## Verificación
-
-La suite de Dijkstra compara las 144 combinaciones del campus con un oráculo independiente de Floyd-Warshall y comprueba casos adicionales de empates, entradas desactualizadas, pesos cero, aislamiento e IDs inválidos. Los resultados de ejecución y las capturas deben obtenerse del código compilado; no se incluyen resultados simulados.
-
-## Pendientes
-
-Validar la compilación gráfica en el kit local de Qt, registrar capturas reales y resultados para Actividad 10, incorporar la visualización de operaciones de las estructuras de datos y permitir cierres temporales de caminos. El tipo int del contrato compartido limita las distancias de BFS y DFS a grafos pequeños; para grafos arbitrariamente grandes se necesitará ampliar el contrato y revisar la suma de pesos.
+Las cuadrículas del benchmark comparten el modelo del campus. Los pesos se generan con el motor estándar `std::mt19937` y un rechazo de las últimas salidas que no completan un múltiplo de 100, para que el reparto por módulo sea uniforme y no dependa de cómo implemente la biblioteca una distribución. La [pestaña Experimentos](screenshots/experimentos.jpg) carga los datos del CSV resumido. El experimento se ejecuta desde la consola y su cálculo queda fuera de la interfaz. El [análisis experimental](analisis-experimental.md) detalla las complejidades y los resultados.

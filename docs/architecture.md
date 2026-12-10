@@ -2,39 +2,31 @@
 
 ## Modelo
 
-Los identificadores internos de los vértices van de 0 a 11 (A = 0, B = 1, …, L = 11). Los nombres se consultan mediante Graph::name. El grafo es no dirigido, simple y ponderado. Cada arista debe aparecer en ambas listas de adyacencia. No se admiten pesos negativos, identificadores inválidos, lazos ni aristas duplicadas. Las listas de vecinos se mantienen en orden ascendente por ID.
+`Graph` representa un grafo simple, no dirigido y ponderado. Cada vértice tiene un `VertexId` entero desde 0 hasta `size() - 1`, un nombre y una lista de vecinos ordenada por ID. En el [campus](campus.md) los doce identificadores se muestran como letras A–L. El generador de cuadrículas usa IDs consecutivos por filas.
 
-Graph::contains permite validar los identificadores. Las operaciones del grafo que reciben datos inválidos deben rechazarlos explícitamente. El módulo Graph implementa Graph.cpp y makeCampusGraph a partir de docs/campus.md.
+`Graph::contains` valida identificadores. Los métodos con IDs fuera de rango lanzan `std::out_of_range`. Se permiten pesos enteros no negativos. Los lazos, pesos negativos y aristas repetidas se rechazan con `std::invalid_argument`. Se admiten hasta `INT_MAX` vértices y se lanza `std::length_error` si se supera ese límite.
 
-### Implementación del modelo
-
-Graph guarda los nombres de los lugares por ID y una lista de adyacencia por vértice. Al insertar una arista, busca la posición de cada vecino por ID e inserta la conexión en ambas listas, conservando el orden ascendente sin volver a ordenar la lista completa después de cada inserción. La inserción reserva espacio en las dos listas antes de modificarlas para evitar dejar una conexión a medias si falla una reserva.
-
-Los IDs fuera de rango producen std::out_of_range. Los lazos, pesos negativos y conexiones duplicadas producen std::invalid_argument. makeCampusGraph carga los nombres y las distancias de campus.md; el vértice L se mantiene aislado.
+Al insertar una conexión, el grafo localiza las posiciones en las dos listas. Reserva espacio en ambas antes de insertar para mantener la simetría si falla una reserva. Cada arista está representada en dos listas de adyacencia.
 
 ## Algoritmos
 
-Las tres funciones reciben un grafo constante, origen y destino, y devuelven RouteResult. El controlador valida los parámetros antes de invocarlas; las funciones deben rechazar IDs fuera del rango válido. Se procesa toda la componente alcanzable desde el origen, incluso si se encuentra antes el destino.
-
-- BFS: cola FIFO, marca al descubrir, minimiza conexiones.
-- DFS: pila de estados (vértice, índice del siguiente vecino), marca al descubrir, no garantiza una ruta óptima.
-- Dijkstra: estrategia voraz, cola de prioridad mínima, descarta entradas desactualizadas y relaja aristas. En empates de distancia, usar el menor ID primero. Conservar el primer predecesor si la distancia no mejora.
-
-BFS y DFS visitan vecinos en orden alfabético. Dijkstra registra solamente los vértices cuya distancia queda fijada. Todos reconstruyen el camino desde los predecesores y lo invierten.
+Las funciones reciben un `Graph` constante, origen y destino. Validan ambos extremos y devuelven `RouteResult`. Recorren toda la componente alcanzable desde el origen para registrar las mismas métricas de cobertura. BFS y DFS examinan vecinos en orden ascendente de ID. En Dijkstra se usa el menor ID para desempatar entradas de igual distancia. En una relajación de igual costo se conserva el primer predecesor. Para desempates y ejemplos, consulta las [decisiones de implementación](implementation.md).
 
 ## Resultados
 
-- reachable: indica si existe camino al destino.
-- path: secuencia origen → destino; vacía si no existe camino.
-- visitOrder: orden completo de procesamiento (DFS: descubrimiento; BFS: extracción de cola; Dijkstra: fijación).
-- totalDistance: suma de los pesos de la ruta, en metros.
-- connections: número de aristas en la ruta (path.size() - 1 si es alcanzable).
-- visitedVertices: tamaño de visitOrder.
-- examinedEdges: cantidad de entradas de adyacencia examinadas (una arista no dirigida puede contarse dos veces).
-- executionTimeUs: tiempo del algoritmo sin renderizado, entrada/salida ni espera de interfaz. Medido con std::chrono::steady_clock, incluyendo la reconstrucción de la ruta.
+| Campo | Contrato |
+| --- | --- |
+| `reachable` | Indica si el destino es alcanzable. |
+| `path` | Lista de IDs de origen a destino. Si no hay ruta, la lista está vacía. |
+| `visitOrder` | Orden de procesamiento completo. BFS registra extracciones de la cola, DFS registra descubrimientos y Dijkstra registra vértices fijados. |
+| `totalDistance` | Suma de los pesos de la ruta en metros si es alcanzable. Se lanza `std::overflow_error` si excede `INT_MAX`. |
+| `connections` | Cantidad de aristas de la ruta más corta según el criterio del algoritmo, o de la ruta válida devuelta por DFS. |
+| `visitedVertices` | Cantidad de vértices en `visitOrder`. |
+| `examinedEdges` | Cantidad de entradas de adyacencia examinadas. El contador usa `std::size_t`. |
+| `executionTimeUs` | Cronómetro interno de microsegundos con `std::chrono::steady_clock`. Incluye el recorrido y la reconstrucción y se activa después de validar IDs. |
 
-Si el destino no es alcanzable, la interfaz mostrará la ausencia de ruta y no presentará distancia ni conexiones como resultados válidos. Si origen = destino, path contiene un único vértice, distancia y conexiones valen cero.
+Si origen y destino coinciden, `path` contiene ese vértice y tanto la distancia como las conexiones son cero. Si el destino es inalcanzable, `totalDistance` y `connections` conservan el valor cero por defecto y la interfaz los presenta como no disponibles.
 
 ## Integración
 
-No incluir dependencias Qt en core ni algorithms. La biblioteca campusroute_core compila Graph.cpp y los tres algoritmos. La opción CAMPUSROUTE_BUILD_GUI=OFF permite ejecutar CTest y la consola sin Qt. Las pruebas utilizan el mismo motor que la interfaz, sin duplicar algoritmos.
+`campusroute_core` compila el modelo, el generador y los tres algoritmos sin Qt. La aplicación de escritorio, la consola, las pruebas y el benchmark consumen esta biblioteca. `CAMPUSROUTE_BUILD_GUI=OFF` permite configurar y probar el motor sin Qt. El cronómetro externo del benchmark mide la llamada completa. Su método y formatos están descritos en los [resultados](../results/README.md).
