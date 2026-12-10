@@ -18,7 +18,7 @@ add_executable(campusroute_cli src/cli.cpp)
 target_link_libraries(campusroute_cli PRIVATE campusroute_core)
 
 if(CAMPUSROUTE_BUILD_GUI)
-    find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets)
+    find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets Svg)
     qt_standard_project_setup()
     qt_add_executable(CampusRoute
         src/main.cpp
@@ -26,9 +26,13 @@ if(CAMPUSROUTE_BUILD_GUI)
         src/ui/MainWindow.cpp
         src/ui/GraphView.h
         src/ui/GraphView.cpp
+        src/ui/PanelExperimentos.h
+        src/ui/PanelExperimentos.cpp
+        src/ui/UiStyle.h
     )
-    target_link_libraries(CampusRoute PRIVATE Qt6::Widgets campusroute_core)
-    set_target_properties(CampusRoute PROPERTIES WIN32_EXECUTABLE ON MACOSX_BUNDLE ON)
+    target_sources(CampusRoute PRIVATE resources/resources.qrc)
+    target_link_libraries(CampusRoute PRIVATE Qt6::Widgets Qt6::Svg campusroute_core)
+    set_target_properties(CampusRoute PROPERTIES AUTORCC ON WIN32_EXECUTABLE ON MACOSX_BUNDLE ON)
 endif()
 
 include(CTest)
