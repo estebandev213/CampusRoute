@@ -12,37 +12,51 @@ using namespace campusroute;
 int main(int argc, char** argv)
 {
     if (argc != 4) {
-        std::cerr << "Usage: campusroute_cli bfs|dfs|dijkstra A L\n";
+        std::cerr << "Uso: campusroute_cli bfs|dfs|dijkstra A L\n";
         return 2;
     }
     try {
-        const Graph graph = makeCampusGraph();
-        const auto vertex = [&](const std::string& s) -> VertexId {
-            if (s.size() != 1 || s[0] < 'A' || s[0] > 'L')
-                throw std::invalid_argument("vertex must be A-L");
-            return s[0] - 'A';
+        const Graph grafo = makeCampusGraph();
+        const auto leerVertice = [&grafo](const std::string& entrada) -> VertexId {
+            if (entrada.size() != 1 || !grafo.contains(entrada.front() - 'A')) {
+                throw std::invalid_argument("El vértice debe ser una letra de A a L");
+            }
+            return entrada.front() - 'A';
         };
-        const auto o = vertex(argv[2]), d = vertex(argv[3]);
-        const std::string algorithm = argv[1];
-        RouteResult r;
-        if (algorithm == "bfs") r = bfs(graph,o,d);
-        else if (algorithm == "dfs") r = dfs(graph,o,d);
-        else if (algorithm == "dijkstra") r = dijkstra(graph,o,d);
-        else throw std::invalid_argument("unknown algorithm");
-        std::cout << "CampusRoute | " << algorithm << " | " << argv[2] << " -> " << argv[3] << '\n';
-        if (r.reachable) {
-            std::cout << "Path: ";
-            for (std::size_t i = 0; i < r.path.size(); ++i)
-                std::cout << (i ? " -> " : "") << char('A' + r.path[i]);
-            std::cout << "\nDistance: " << r.totalDistance << " m\nConnections: " << r.connections << '\n';
-        } else std::cout << "No route\n";
-        std::cout << "Visit order:";
-        for (auto v : r.visitOrder) std::cout << ' ' << char('A' + v);
-        std::cout << "\nVisited: " << r.visitedVertices << "\nAdjacency entries examined: "
-                  << r.examinedEdges << "\nExecution: " << r.executionTimeUs << " us\n";
+        const auto origen = leerVertice(argv[2]);
+        const auto destino = leerVertice(argv[3]);
+        const std::string algoritmo = argv[1];
+        RouteResult resultado;
+        if (algoritmo == "bfs") {
+            resultado = bfs(grafo, origen, destino);
+        } else if (algoritmo == "dfs") {
+            resultado = dfs(grafo, origen, destino);
+        } else if (algoritmo == "dijkstra") {
+            resultado = dijkstra(grafo, origen, destino);
+        } else {
+            throw std::invalid_argument("Algoritmo desconocido");
+        }
+        std::cout << "CampusRoute | " << algoritmo << " | " << argv[2] << " -> " << argv[3] << '\n';
+        if (resultado.reachable) {
+            std::cout << "Ruta: " << char('A' + resultado.path.front());
+            for (std::size_t paso = 1; paso < resultado.path.size(); ++paso) {
+                std::cout << " -> " << char('A' + resultado.path[paso]);
+            }
+            std::cout << "\nDistancia: " << resultado.totalDistance
+                      << " m\nConexiones: " << resultado.connections << '\n';
+        } else {
+            std::cout << "Destino inalcanzable\n";
+        }
+        std::cout << "Orden de visita:";
+        for (auto vertice : resultado.visitOrder) {
+            std::cout << ' ' << char('A' + vertice);
+        }
+        std::cout << "\nVértices visitados: " << resultado.visitedVertices
+                  << "\nEntradas de adyacencia examinadas: " << resultado.examinedEdges
+                  << "\nTiempo: " << resultado.executionTimeUs << " us\n";
         return 0;
-    } catch (const std::exception& e) {
-        std::cerr << "Error: " << e.what() << '\n';
+    } catch (const std::exception& error) {
+        std::cerr << "Error: " << error.what() << '\n';
         return 2;
     }
 }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <vector>
 #include "core/Graph.h"
 
@@ -9,11 +10,11 @@ struct RouteResult {
     bool reachable = false;
     std::vector<VertexId> path;
     std::vector<VertexId> visitOrder;
-    int totalDistance = 0; // meaningful only when reachable is true
+    int totalDistance = 0; // Solo tiene significado si reachable es true.
     int connections = 0;
     int visitedVertices = 0;
-    int examinedEdges = 0; // adjacency entries examined
-    double executionTimeUs = 0.0; // algorithm execution only
+    std::size_t examinedEdges = 0; // Entradas de adyacencia examinadas.
+    double executionTimeUs = 0.0; // Tiempo interno del algoritmo.
 };
 
 } // namespace campusroute

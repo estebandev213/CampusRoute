@@ -1,6 +1,7 @@
 # CMake and build outputs
 /build/
 /build-*/
+/results-smoke/
 /cmake-build-*/
 CMakeFiles/
 CMakeCache.txt

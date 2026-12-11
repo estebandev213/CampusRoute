@@ -1,6 +1,7 @@
 #include "core/Graph.h"
 
 #include <algorithm>
+#include <limits>
 #include <stdexcept>
 #include <utility>
 
@@ -27,32 +28,34 @@ bool hasNeighbor(const NeighborList& neighbors, VertexId to)
 } // namespace
 
 Graph::Graph(std::vector<std::string> names)
-    : names_(std::move(names)),
-      adjacency_(names_.size())
+    : names_(std::move(names))
 {
+    if (names_.size() > static_cast<std::size_t>(std::numeric_limits<VertexId>::max())) {
+        throw std::length_error("La cantidad de vértices supera el rango de VertexId");
+    }
+    adjacency_.resize(names_.size());
 }
 
 void Graph::addUndirectedEdge(VertexId from, VertexId to, int weight)
 {
     if (!contains(from) || !contains(to)) {
-        throw std::out_of_range("vertex ID is outside the graph");
+        throw std::out_of_range("El ID del vértice está fuera del grafo");
     }
     if (from == to) {
-        throw std::invalid_argument("self-loops are not allowed");
+        throw std::invalid_argument("El grafo no admite lazos");
     }
     if (weight < 0) {
-        throw std::invalid_argument("edge weight cannot be negative");
+        throw std::invalid_argument("El peso de la arista debe ser no negativo");
     }
 
     auto& fromNeighbors = adjacency_[static_cast<std::size_t>(from)];
     auto& toNeighbors = adjacency_[static_cast<std::size_t>(to)];
 
     if (hasNeighbor(fromNeighbors, to) || hasNeighbor(toNeighbors, from)) {
-        throw std::invalid_argument("duplicate edges are not allowed");
+        throw std::invalid_argument("El grafo no admite aristas duplicadas");
     }
 
-    // Reserve both sides before inserting so allocation failure cannot leave
-    // the undirected edge present in only one adjacency list.
+    // Reservamos ambas listas antes de insertar para evitar una arista a medias.
     fromNeighbors.reserve(fromNeighbors.size() + 1);
     toNeighbors.reserve(toNeighbors.size() + 1);
 
@@ -75,7 +78,7 @@ bool Graph::contains(VertexId vertex) const noexcept
 const std::string& Graph::name(VertexId vertex) const
 {
     if (!contains(vertex)) {
-        throw std::out_of_range("vertex ID is outside the graph");
+        throw std::out_of_range("El ID del vértice está fuera del grafo");
     }
     return names_[static_cast<std::size_t>(vertex)];
 }
@@ -83,7 +86,7 @@ const std::string& Graph::name(VertexId vertex) const
 const std::vector<Edge>& Graph::neighbors(VertexId vertex) const
 {
     if (!contains(vertex)) {
-        throw std::out_of_range("vertex ID is outside the graph");
+        throw std::out_of_range("El ID del vértice está fuera del grafo");
     }
     return adjacency_[static_cast<std::size_t>(vertex)];
 }

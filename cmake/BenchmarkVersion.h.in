@@ -1,0 +1,4 @@
+#pragma once
+
+#define CAMPUSROUTE_COMMIT "@commit@"
+#define CAMPUSROUTE_SOURCE_STATE "@estado@"

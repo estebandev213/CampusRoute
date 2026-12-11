@@ -1,105 +1,124 @@
-# CampusRoute
+# CampusRoute v1.0
 
-**University Pathfinding Lab**
+**University Pathfinding Lab** · Universidad La Salle Arequipa
 
-Proyecto académico de Análisis y Diseño de Algoritmos. CampusRoute propone visualizar y comparar rutas en un campus universitario simulado, diferenciando el menor número de conexiones de la menor distancia total.
+Examen final de Análisis y Diseño de Algoritmos
 
-## Estado del proyecto
+[![Compilación y pruebas](https://github.com/estebandev213/CampusRoute/actions/workflows/build.yml/badge.svg)](https://github.com/estebandev213/CampusRoute/actions/workflows/build.yml)
+![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C)
+![Qt Widgets](https://img.shields.io/badge/Qt_Widgets-6.5%2B-218247)
 
-**v0.2 · Primer avance funcional (validación pendiente)**
+¿Cuál es la mejor ruta entre dos lugares de un campus? Depende de si se busca pasar por menos conexiones o caminar una distancia menor. CampusRoute compara ambos objetivos en un grafo no dirigido y ponderado. El proyecto permite observar el recorrido de BFS, DFS y Dijkstra en el mismo campus y medir cómo se comportan sobre redes más grandes.
 
-- [x] Estructura del repositorio y configuración inicial de CMake.
-- [x] Contratos comunes para el grafo y los resultados de búsqueda.
-- [x] Interfaz Qt Widgets con mapa interactivo, comparación y reproducción de visitas (compilación gráfica pendiente de verificar).
-- [x] Modelo del campus de 12 vértices y 12 aristas.
-- [x] Dijkstra con Min-Heap.
-- [x] BFS y DFS.
-- [x] Visualización del grafo, recorridos y rutas.
-- [ ] Pruebas de ejecución y evidencias.
+![CampusRoute con la ruta de Dijkstra de A a E y la comparación de los tres algoritmos](docs/screenshots/campus-a-e.jpg)
 
-Los tres algoritmos están implementados. Se incluye una suite CTest; consultar los resultados reales de compilación antes de afirmar que las pruebas pasan.
+## Funcionalidades
 
-## Tecnologías
+- Mapa interactivo del campus simulado de 12 vértices y 12 aristas. Selección de origen, destino y algoritmo, comparación de métricas y reproducción, pausa y ajuste de velocidad de las visitas.
+- Consola independiente de Qt con ruta, distancia, conexiones y orden de visita.
+- Benchmark en C++17 sobre tres cuadrículas reproducibles. Exporta muestras y estadísticas a CSV. La pestaña **Experimentos** abre ese resumen para comparar las nueve combinaciones.
+- Pruebas CTest para el modelo, los algoritmos, el generador, la exportación y el arranque de Qt.
 
-| Tecnología | Función |
+## Algoritmos y estructuras de datos
+
+El grafo almacena listas de adyacencia ordenadas por ID. Los tres algoritmos registran predecesores y recorren toda la componente alcanzable. Para A → E, BFS encuentra A → B → E (2 conexiones, 300 m) y Dijkstra encuentra A → C → D → E (3 conexiones, 150 m).
+
+| Algoritmo | Estructura | Resultado | Tiempo en un grafo conexo | Espacio auxiliar |
+| --- | --- | --- | --- | --- |
+| BFS | Cola FIFO | Mínimo número de conexiones | Θ(V + E) | O(V) |
+| DFS | Pila de estados con índice del siguiente vecino | Una ruta según el orden de exploración | Θ(V + E) | O(V) |
+| Dijkstra | Cola de prioridad mínima de pares (distancia, ID) | Mínima distancia con pesos no negativos | O((V + E) log V) en grafos simples | O(V + E) |
+
+Dijkstra aplica la estrategia **voraz (Greedy)**. Fija el vértice pendiente de menor distancia tentativa. Con pesos no negativos, una ruta alternativa a través de otros vértices aún pendientes no puede reducir la distancia ya fijada. El menor ID desempata prioridades iguales.
+
+## Arquitectura y tecnologías
+
+| Ubicación | Responsabilidad |
 | --- | --- |
-| C++17 | Motor de algoritmos |
-| Qt 6 Widgets | Interfaz de escritorio |
-| CMake | Configuración y compilación |
-| STL | Vectores, colas, pilas y colas de prioridad |
-| Git / GitHub | Control de versiones |
+| `src/core/` | Grafo, resultado compartido y generador de cuadrículas |
+| `src/algorithms/` | BFS, DFS, Dijkstra y utilidades de reconstrucción |
+| `src/ui/` y `src/main.cpp` | Aplicación de escritorio en Qt 6 Widgets |
+| `src/cli.cpp` y `src/experiments/` | Consola y benchmark que reutilizan el motor C++17 y la STL |
+| `tests/` y `.github/workflows/` | CTest y verificación con GitHub Actions |
+| `results/`, `scripts/` y `docs/` | Datos medidos, generación opcional de gráficas y documentación |
 
-## Comenzar
+CMake configura todos los ejecutables. El motor se compila como biblioteca estática y es compartido por la interfaz, la consola, las pruebas y el benchmark.
 
-Requisitos: Qt 6.5 o posterior con Widgets, un compilador C++17 compatible con el kit de Qt, CMake 3.21 o posterior y Git.
+## Compilación y ejecución
+
+Requisitos: CMake 3.21 o posterior, compilador con C++17 y Git. Los comandos siguientes usan Ninja. Para la aplicación, instala Qt 6.5 o posterior con Widgets y usa el compilador compatible con ese kit.
 
 ```bash
 git clone https://github.com/estebandev213/CampusRoute.git
 cd CampusRoute
 ```
 
-En Qt Creator, abrir `CMakeLists.txt`, seleccionar un kit Desktop de Qt 6, configurar y ejecutar.
+En Windows con Qt 6.12.1 y MinGW instalados bajo `C:\Qt`, prepara PowerShell con estas rutas. Ajústalas a tu instalación.
 
-Desde terminal, con Qt instalado y localizable por CMake:
-
-```bash
-cmake -S . -B build -DCMAKE_PREFIX_PATH="<ruta-al-kit-de-Qt>"
-cmake --build build --config Debug
+```powershell
+$env:Path = "C:\Qt\Tools\mingw1510_64\bin;C:\Qt\Tools\Ninja;C:\Qt\6.12.1\mingw_64\bin;$env:Path"
 ```
 
-La ubicación del ejecutable depende del generador de CMake. Con Ninja de configuración única se encontrará habitualmente en `build/`; con Visual Studio, en `build/Debug/`.
+### Aplicación de escritorio
 
-## Pruebas y consola sin Qt
-
-```bash
-cmake -S . -B build-core -DCAMPUSROUTE_BUILD_GUI=OFF -DBUILD_TESTING=ON
-cmake --build build-core --config Debug
-ctest --test-dir build-core -C Debug --output-on-failure
+```powershell
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON "-DCMAKE_PREFIX_PATH=C:/Qt/6.12.1/mingw_64"
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+.\build\CampusRoute.exe
 ```
 
-Ejemplo con Ninja o Makefiles (en Visual Studio el ejecutable se encuentra en Debug/):
+En Linux sustituye `CMAKE_PREFIX_PATH` por la ruta del kit si CMake no localiza Qt y ejecuta `./build/CampusRoute`. En Qt Creator puedes abrir `CMakeLists.txt` y seleccionar un kit Desktop de Qt 6.
+
+### Motor, consola y pruebas sin Qt
 
 ```bash
-./build-core/campusroute_cli dijkstra A E
-./build-core/campusroute_cli dijkstra A L
-./build-core/campusroute_cli bfs A D
+cmake -S . -B build-core -G Ninja -DCMAKE_BUILD_TYPE=Release -DCAMPUSROUTE_BUILD_GUI=OFF -DBUILD_TESTING=ON
+cmake --build build-core --parallel
+ctest --test-dir build-core --output-on-failure
+./build-core/campusroute_cli bfs A E
 ./build-core/campusroute_cli dfs A D
+./build-core/campusroute_cli dijkstra A L
 ```
 
-En Windows usar `campusroute_cli.exe` y la ruta del ejecutable correspondiente. Las salidas muestran la ruta, distancia, conexiones, orden de visita y métricas reales. La interfaz Qt compara los tres algoritmos, permite elegir nodos y reproducir el orden de visita.
+En PowerShell, ejecuta `.\build-core\campusroute_cli.exe dijkstra A E`. El destino aislado `L` permite demostrar la diferencia entre explorar desde el origen y encontrar una ruta.
 
-## Arquitectura
+### Reproducir el benchmark
 
-```text
-CampusRoute/
-├── src/
-│   ├── main.cpp
-│   ├── core/          # Contratos del modelo y resultados
-│   ├── algorithms/    # BFS, DFS y Dijkstra
-│   ├── ui/            # Ventana y visualización interactiva
-│   └── controllers/   # Integración prevista
-├── resources/         # Recursos visuales
-├── tests/             # Pruebas y resultados esperados
-├── docs/              # Especificación y evidencias
-└── CMakeLists.txt
+Usa la compilación sin Qt en modo Release descrita arriba y guarda la réplica en un directorio de compilación.
+
+```powershell
+.\build-core\campusroute_benchmark.exe --salida build-core/reproduccion
 ```
 
-El motor no depende de Qt y se compila como biblioteca estática. La consola, la interfaz y las pruebas reutilizan el mismo código.
+En Linux, usa `./build-core/campusroute_benchmark --salida build-core/reproduccion`. En **Experimentos → Abrir resumen CSV**, selecciona `build-core/reproduccion/benchmark_summary.csv`. La [documentación de resultados](results/README.md) explica los CSV, el modo rápido para CI y la regeneración opcional de gráficas.
 
-## Equipo y flujo de trabajo
+## Mediciones en Release
 
-| Responsable | Rama | Entregable |
-| --- | --- | --- |
-| Esteban | `feature/dijkstra` | Dijkstra e integración |
-| Fer | `feature/graph` | Modelo del grafo y datos del campus |
-| Leo | `feature/traversals` | BFS y DFS |
+Medianas de 30 ejecuciones por algoritmo y tamaño, en microsegundos. El experimento se ejecutó en Windows con AMD Ryzen 5 5600G y GNU 15.1.0 (MinGW).
 
-Cada integrante implementa su módulo, añade pruebas y explica sus decisiones. Los cambios se integran mediante pull requests hacia `main`. La protección de rama no está configurada automáticamente.
+| Cuadrícula | Vértices | Aristas | BFS (µs) | DFS (µs) | Dijkstra (µs) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 10 × 10 | 100 | 180 | 2,10 | 3,60 | 3,40 |
+| 30 × 30 | 900 | 1 740 | 7,60 | 16,60 | 20,45 |
+| 100 × 100 | 10 000 | 19 800 | 151,00 | 331,00 | 1 012,55 |
 
-Consultar [el contrato técnico](docs/architecture.md), [los datos del campus](docs/campus.md) y [los casos de prueba](tests/README.md). Consultar además [las decisiones de implementación](docs/implementation.md).
+BFS fue el más rápido en las tres cuadrículas de esta ejecución. Dijkstra obtuvo la menor distancia en las tres. En la mayor recorrió 4 866 m simulados mediante 206 conexiones. BFS obtuvo 198 conexiones con una distancia de 10 137 m.
 
-## Actividad 10
+## Alcance y limitaciones
 
-La prioridad es contar con Dijkstra completamente funcional, pruebas reales, capturas y documentación del avance. BFS y DFS también están implementados. La interfaz visual complementa el objetivo académico, no sustituye la implementación.
+El mapa y las distancias son simulados. El mapa representa el campus de 12 vértices y las cuadrículas se comparan mediante tablas y gráficas. Las mediciones corresponden a una topología dispersa, una semilla y un equipo. Los tiempos de una consulta en la interfaz corresponden a una ejecución individual.
 
-Los datos son simulados: CampusRoute no proporciona navegación real ni utiliza GPS.
+## Integrantes
+
+- Esteban Daniel Villagarcía Campos
+- Fernando Lizarraga Barrios
+- Leonardo Cuadros Loaiza
+
+## Documentación
+
+- [Modelo del campus](docs/campus.md) y [contrato técnico](docs/architecture.md)
+- [Decisiones de implementación](docs/implementation.md) y [pruebas](tests/README.md)
+- [Análisis experimental](docs/analisis-experimental.md) y [resumen para el informe](docs/resumen-tecnico-final.md)
+- [Datos, metadatos y gráficas](results/README.md)
+- [Capturas de demostración](docs/screenshots/README.md)

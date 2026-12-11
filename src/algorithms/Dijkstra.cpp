@@ -35,16 +35,21 @@ RouteResult dijkstra(const Graph& grafo, VertexId origen, VertexId destino)
         const auto [costo, actual] = cola.top();
         cola.pop();
         // Ignoramos entradas desactualizadas o vértices ya fijados.
-        if (costo != distancia[actual] || fijado[actual]) continue;
+        if (costo != distancia[actual] || fijado[actual]) {
+            continue;
+        }
         fijado[actual] = true;
         resultado.visitOrder.push_back(actual);
 
         for (const auto& arista : grafo.neighbors(actual)) {
             ++resultado.examinedEdges;
             const auto vecino = arista.to;
-            if (fijado[vecino]) continue;
-            if (costo > infinito - arista.weight)
+            if (fijado[vecino]) {
+                continue;
+            }
+            if (costo > infinito - arista.weight) {
                 throw std::overflow_error("La distancia supera el rango permitido");
+            }
             // Relajamos la arista si encontramos una distancia menor.
             const Distancia nuevoCosto = costo + arista.weight;
             if (nuevoCosto < distancia[vecino]) {
@@ -57,15 +62,17 @@ RouteResult dijkstra(const Graph& grafo, VertexId origen, VertexId destino)
 
     // Reconstruimos la ruta siguiendo los predecesores desde el destino.
     if (fijado[destino]) {
-        if (distancia[destino] > std::numeric_limits<int>::max())
+        if (distancia[destino] > std::numeric_limits<int>::max()) {
             throw std::overflow_error("La ruta supera el rango de distancia de RouteResult");
+        }
         resultado.reachable = true;
         resultado.totalDistance = static_cast<int>(distancia[destino]);
-        for (VertexId vecino = destino; vecino != origen; vecino = predecesor[vecino])
+        for (VertexId vecino = destino; vecino != origen; vecino = predecesor[vecino]) {
             resultado.path.push_back(vecino);
+        }
         resultado.path.push_back(origen);
         std::reverse(resultado.path.begin(), resultado.path.end());
-        resultado.connections = static_cast<int>(resultado.path.size()) - 1;
+        resultado.connections = static_cast<int>(resultado.path.size() - 1);
     }
     resultado.visitedVertices = static_cast<int>(resultado.visitOrder.size());
     resultado.executionTimeUs = cronometro.elapsedUs();
