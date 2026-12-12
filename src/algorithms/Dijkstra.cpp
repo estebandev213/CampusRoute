@@ -29,7 +29,6 @@ RouteResult dijkstra(const Graph& grafo, VertexId origen, VertexId destino)
     distancia[origen] = 0;
     cola.emplace(0, origen);
 
-    // Recorremos toda la componente alcanzable, incluso si llegamos al destino.
     while (!cola.empty()) {
         // Extraemos la entrada de menor distancia tentativa.
         const auto [costo, actual] = cola.top();

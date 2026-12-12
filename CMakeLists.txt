@@ -44,7 +44,7 @@ if(WIN32)
 endif()
 
 if(CAMPUSROUTE_BUILD_GUI)
-    find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets)
+    find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets Svg)
     qt_add_executable(CampusRoute
         src/main.cpp
         src/ui/MainWindow.h
@@ -53,9 +53,11 @@ if(CAMPUSROUTE_BUILD_GUI)
         src/ui/GraphView.cpp
         src/ui/PanelExperimentos.h
         src/ui/PanelExperimentos.cpp
+        src/ui/UiStyle.h
+        resources/resources.qrc
     )
-    target_link_libraries(CampusRoute PRIVATE Qt6::Widgets campusroute_core)
-    set_target_properties(CampusRoute PROPERTIES WIN32_EXECUTABLE ON MACOSX_BUNDLE ON)
+    target_link_libraries(CampusRoute PRIVATE Qt6::Widgets Qt6::Svg campusroute_core)
+    set_target_properties(CampusRoute PROPERTIES AUTORCC ON WIN32_EXECUTABLE ON MACOSX_BUNDLE ON)
 endif()
 
 include(CTest)
